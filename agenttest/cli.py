@@ -39,7 +39,7 @@ A test file should define:
     run_parser = subparsers.add_parser("run", help="Run tests from a Python file")
     run_parser.add_argument("--file", required=True, help="Path to a Python file defining scenarios and agents")
     run_parser.add_argument("--output", default="test_results.json", help="JSON output file")
-    run_parser.add_argument("--format", choices=["json", "csv", "html"], default="json",
+    run_parser.add_argument("--format", choices=["json", "csv", "html", "junit"], default="json",
                             help="Export format for --output")
     run_parser.add_argument("--agent", help="Run only this agent")
     run_parser.add_argument("--quiet", action="store_true", help="Hide per-scenario details")
