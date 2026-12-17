@@ -140,7 +140,7 @@ def run_tests(args):
         for name, agent in agents.items():
             test.add_agent(name, agent)
 
-        tags = args.tags.split(",") if args.tags else None
+        tags = [t.strip() for t in args.tags.split(",") if t.strip()] if args.tags else None
         results = asyncio.run(test.run(agent_name=args.agent, tags=tags))
         summary = results["summary"]
 
@@ -165,6 +165,7 @@ def upload_results(args):
     """Upload a JSON report to AgentTest Cloud."""
     import json as _json
     import os
+    import urllib.error
     import urllib.request
 
     token = args.token or os.environ.get("AGENTTEST_TOKEN")
@@ -206,6 +207,9 @@ def upload_results(args):
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:300]
         print(f"Upload failed (HTTP {e.code}): {detail}", file=sys.stderr)
+        sys.exit(1)
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        print(f"Upload failed: cannot reach {args.api_url} ({e})", file=sys.stderr)
         sys.exit(1)
 
     print(f"Uploaded run {body.get('run_id')} for {repo}")

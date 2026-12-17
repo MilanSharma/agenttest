@@ -6,7 +6,6 @@ import json
 import pytest
 
 from agenttest import AgentTest, Scenario, TestConfig
-from agenttest.core.test_runner import AgentTest as CoreAgentTest
 
 
 def run(coro):

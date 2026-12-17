@@ -33,9 +33,12 @@ jobs:
         run: pip install truzot-agenttest   # or: pip install git+https://github.com/truzot/agenttest.git
 
       - name: Run agent evals
-        run: agenttest run --file evals.py --format json --output agenttest-results.json --quiet
+        # --no-fail: failing scenarios must NOT abort the job — results still
+        # need uploading and the PR still needs a comment. Gate step fails it.
+        run: agenttest run --file evals.py --format json --output agenttest-results.json --quiet --no-fail
 
       - name: Upload results to AgentTest Cloud
+        if: always() && hashFiles('agenttest-results.json') != ''
         id: upload
         env:
           AGENTTEST_TOKEN: ${{ secrets.AGENTTEST_TOKEN }}
@@ -47,27 +50,27 @@ jobs:
           agenttest upload --file agenttest-results.json $EXTRA
 
       - name: Comment pass-rate diff on PR
-        if: github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request' && hashFiles('agenttest-results.json') != ''
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
             const report = JSON.parse(fs.readFileSync('agenttest-results.json', 'utf8'));
             const s = report.summary || {};
-            const body = [
+            const failures = (report.results || []).filter(r => !r.success);
+            const lines = [
               '## 🧪 AgentTest results',
               '',
               `**${s.passed_tests ?? 0}/${s.total_tests ?? 0} passed** (${(s.pass_rate ?? 0).toFixed(1)}%)`,
-              '',
-              '| Scenario | Agent | Result |',
-              '|---|---|---|',
-              ...(report.results || [])
-                .filter(r => !r.success)
-                .slice(0, 10)
-                .map(r => `| ${r.scenario_name} | ${r.agent_name} | ❌ FAIL |`),
-              '',
-              `_Full report in AgentTest Cloud_`,
-            ].join('\n');
+            ];
+            if (failures.length) {
+              lines.push('', '| Scenario | Agent | Result |', '|---|---|---|');
+              for (const r of failures.slice(0, 10)) {
+                lines.push(`| ${r.scenario_name} | ${r.agent_name} | ❌ FAIL |`);
+              }
+            }
+            lines.push('', '_Full report in AgentTest Cloud_');
+            const body = lines.join('\n');
 
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
@@ -86,3 +89,16 @@ jobs:
                 issue_number: context.issue.number, body,
               });
             }
+
+      - name: Gate — fail check on test failures
+        if: always() && hashFiles('agenttest-results.json') != ''
+        run: |
+          python - <<'EOF'
+          import json, sys
+          s = json.load(open('agenttest-results.json'))['summary']
+          failed = s.get('failed_tests', 0)
+          print(f"AgentTest: {s.get('passed_tests', 0)}/{s.get('total_tests', 0)} passed")
+          if failed:
+              print(f"::error::{failed} scenario(s) failed")
+              sys.exit(1)
+          EOF
