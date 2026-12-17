@@ -1,6 +1,6 @@
 # AgentTest — GitHub Repository Setup
 
-This repo is `github.com/truzot/agenttest`. Local copy: `agenttest-working/` on Desktop.
+This repo is `github.com/MilanSharma/agenttest`. Local copy: `agenttest-working/` on Desktop.
 
 ## Push to GitHub
 
@@ -9,8 +9,8 @@ The local repo is already initialized with commits on `main`.
 ```bash
 cd C:\Users\welcome\Desktop\agenttest-working
 
-# After creating the repo on github.com/truzot/agenttest (public, no README/gitignore/license):
-git remote add origin https://github.com/truzot/agenttest.git
+# After creating the repo on github.com/MilanSharma/agenttest (public, no README/gitignore/license):
+git remote add origin https://github.com/MilanSharma/agenttest.git
 git push -u origin main
 ```
 

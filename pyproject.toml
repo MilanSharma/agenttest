@@ -29,9 +29,9 @@ dependencies = []
 dev = ["pytest", "pytest-asyncio", "black", "flake8", "mypy"]
 
 [project.urls]
-Homepage = "https://github.com/truzot/agenttest"
-Repository = "https://github.com/truzot/agenttest"
-Issues = "https://github.com/truzot/agenttest/issues"
+Homepage = "https://github.com/MilanSharma/agenttest"
+Repository = "https://github.com/MilanSharma/agenttest"
+Issues = "https://github.com/MilanSharma/agenttest/issues"
 
 [project.scripts]
 agenttest = "agenttest.cli:main"

@@ -27,7 +27,7 @@ pip install agenttest-framework
 Or install from source:
 
 ```bash
-git clone https://github.com/truzot/agenttest.git
+git clone https://github.com/MilanSharma/agenttest.git
 cd agenttest
 pip install -e .
 ```
