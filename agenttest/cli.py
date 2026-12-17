@@ -36,6 +36,23 @@ A test file should define:
     subparsers.add_parser("demo", help="Run built-in demo")
     subparsers.add_parser("version", help="Show version")
 
+    upload_parser = subparsers.add_parser(
+        "upload", help="Upload a JSON report to AgentTest Cloud"
+    )
+    upload_parser.add_argument("--file", default="test_results.json",
+                               help="JSON report from 'agenttest run --format json'")
+    upload_parser.add_argument("--api-url", default="https://truzot.com",
+                               help="AgentTest Cloud API base URL")
+    upload_parser.add_argument("--token", default=None,
+                               help="API token (or set AGENTTEST_TOKEN)")
+    upload_parser.add_argument("--repo", default=None,
+                               help="owner/name (or set GITHUB_REPOSITORY)")
+    upload_parser.add_argument("--branch", default=None)
+    upload_parser.add_argument("--base", default=None,
+                               help="Base branch for pass-rate diffing (e.g. main)")
+    upload_parser.add_argument("--pr", type=int, default=None,
+                               help="Pull request number")
+
     run_parser = subparsers.add_parser("run", help="Run tests from a Python file")
     run_parser.add_argument("--file", required=True, help="Path to a Python file defining scenarios and agents")
     run_parser.add_argument("--output", default=None,
@@ -62,6 +79,8 @@ A test file should define:
         asyncio.run(run_demo())
     elif args.command == "run":
         run_tests(args)
+    elif args.command == "upload":
+        upload_results(args)
     elif args.command == "version":
         print(f"AgentTest v{__version__}")
     else:
@@ -140,6 +159,64 @@ def run_tests(args):
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
+
+
+def upload_results(args):
+    """Upload a JSON report to AgentTest Cloud."""
+    import json as _json
+    import os
+    import urllib.request
+
+    token = args.token or os.environ.get("AGENTTEST_TOKEN")
+    repo = args.repo or os.environ.get("GITHUB_REPOSITORY")
+    if not token:
+        print("Error: provide --token or set AGENTTEST_TOKEN", file=sys.stderr)
+        sys.exit(1)
+    if not repo:
+        print("Error: provide --repo or set GITHUB_REPOSITORY", file=sys.stderr)
+        sys.exit(1)
+
+    path = Path(args.file)
+    if not path.exists():
+        print(f"Error: report file not found: {args.file}", file=sys.stderr)
+        sys.exit(1)
+
+    report = _json.loads(path.read_text(encoding="utf-8"))
+    payload = _json.dumps({
+        "repo": repo,
+        "branch": args.branch or os.environ.get("GITHUB_REF_NAME"),
+        "base_branch": args.base,
+        "pr_number": args.pr,
+        "commit_sha": os.environ.get("GITHUB_SHA"),
+        "report": report,
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        f"{args.api_url.rstrip('/')}/api/agenttest/upload",
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {token}",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            body = _json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace")[:300]
+        print(f"Upload failed (HTTP {e.code}): {detail}", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"Uploaded run {body.get('run_id')} for {repo}")
+    diff = body.get("diff")
+    if diff:
+        delta = diff.get("pass_rate_delta", 0)
+        sign = "+" if delta >= 0 else ""
+        print(f"Pass rate: {diff.get('baseline_pass_rate', 0):.1f}% -> "
+              f"{report.get('summary', {}).get('pass_rate', 0):.1f}% ({sign}{delta:.1f}%)")
+        for f in diff.get("new_failures", []):
+            print(f"  NEW FAILURE vs base: {f}")
 
 
 if __name__ == "__main__":

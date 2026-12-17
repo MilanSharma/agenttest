@@ -1,0 +1,88 @@
+# AgentTest Cloud — PR pass-rate diff workflow.
+#
+# Copy this file to `.github/workflows/agenttest.yml` in YOUR repo, then:
+#   1. Set the AGENTTEST_TOKEN secret (Settings → Secrets → Actions)
+#      — your Truzot team token, from hello@truzot.com
+#   2. Adjust the `agenttest run` command to point at your eval file.
+#
+# What it does: runs your scenarios in YOUR CI (we never see your code),
+# uploads the JSON report to AgentTest Cloud, and posts/updates a PR
+# comment showing pass-rate diff vs the base branch.
+
+name: AgentTest
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  agenttest:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write   # needed to comment on PRs
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install AgentTest
+        run: pip install truzot-agenttest   # or: pip install git+https://github.com/MilanSharma/agenttest.git
+
+      - name: Run agent evals
+        run: agenttest run --file evals.py --format json --output agenttest-results.json --quiet
+
+      - name: Upload results to AgentTest Cloud
+        id: upload
+        env:
+          AGENTTEST_TOKEN: ${{ secrets.AGENTTEST_TOKEN }}
+        run: |
+          EXTRA=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            EXTRA="--pr ${{ github.event.pull_request.number }} --base ${{ github.base_ref }}"
+          fi
+          agenttest upload --file agenttest-results.json $EXTRA
+
+      - name: Comment pass-rate diff on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('agenttest-results.json', 'utf8'));
+            const s = report.summary || {};
+            const body = [
+              '## 🧪 AgentTest results',
+              '',
+              `**${s.passed_tests ?? 0}/${s.total_tests ?? 0} passed** (${(s.pass_rate ?? 0).toFixed(1)}%)`,
+              '',
+              '| Scenario | Agent | Result |',
+              '|---|---|---|',
+              ...(report.results || [])
+                .filter(r => !r.success)
+                .slice(0, 10)
+                .map(r => `| ${r.scenario_name} | ${r.agent_name} | ❌ FAIL |`),
+              '',
+              `_Full report in AgentTest Cloud_`,
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find(c => c.body && c.body.includes('AgentTest results'));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                comment_id: existing.id, body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: context.issue.number, body,
+              });
+            }
