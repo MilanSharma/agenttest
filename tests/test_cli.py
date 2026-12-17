@@ -110,6 +110,7 @@ def test_upload_network_error_exits_cleanly(tmp_path, monkeypatch):
     monkeypatch.setattr("urllib.request.urlopen", boom)
     code = _run_cli(
         monkeypatch,
-        ["upload", "--file", str(report), "--api-url", "https://invalid.invalid"],
+        ["upload", "--file", str(report), "--repo", "o/r",
+         "--api-url", "https://invalid.invalid"],
     )
     assert code == 1

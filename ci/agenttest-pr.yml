@@ -43,6 +43,10 @@ jobs:
         env:
           AGENTTEST_TOKEN: ${{ secrets.AGENTTEST_TOKEN }}
         run: |
+          if [ -z "$AGENTTEST_TOKEN" ]; then
+            echo "AGENTTEST_TOKEN not set (e.g. fork PR) — skipping upload"
+            exit 0
+          fi
           EXTRA=""
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             EXTRA="--pr ${{ github.event.pull_request.number }} --base ${{ github.base_ref }}"
