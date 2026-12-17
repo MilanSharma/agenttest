@@ -1,7 +1,7 @@
 """
 pytest integration for AgentTest.
 
-Auto-loaded when agenttest-framework is installed. Provides an
+Auto-loaded when truzot-agenttest is installed. Provides an
 ``agenttest`` fixture that returns a ready-to-use AgentTest instance.
 """
 

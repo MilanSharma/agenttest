@@ -309,6 +309,8 @@ class AgentTest:
           - a callable: ``expected(output) -> bool`` (sync or async) — full control
           - a string: passes if it appears in the stringified output (case-insensitive)
           - a list/tuple/set: passes if any item matches (recursively)
+          - a dict: subset match against dict/JSON output — assert on
+            tool_calls, fields, nested structure (e.g. ``{"tool_calls": ["retry"]}``)
           - anything else: passes on equality
         """
         if callable(expected):
@@ -324,6 +326,9 @@ class AgentTest:
 
     def _evaluate_sync(self, output: Any, expected: Any) -> bool:
         """Synchronous evaluation for non-callable expectations."""
+        if isinstance(expected, dict):
+            return self._match_dict(output, expected)
+
         if isinstance(output, str) and isinstance(expected, str):
             return expected.lower() in output.lower()
 
@@ -331,6 +336,44 @@ class AgentTest:
             return expected.lower() in str(output).lower()
 
         return output == expected
+
+    def _match_dict(self, output: Any, expected: dict) -> bool:
+        """
+        Subset match: every key in ``expected`` must be present in ``output``
+        with a matching value. ``output`` may be a dict or a JSON string.
+        List values in ``expected`` require each expected item to match at
+        least one item in the actual list — so ``{"tool_calls": ["retry"]}``
+        passes when the agent called ``retry`` among other tools.
+        """
+        data = output
+        if isinstance(data, str):
+            try:
+                data = json.loads(data)
+            except (ValueError, TypeError):
+                return False
+        if not isinstance(data, dict):
+            return False
+        return self._dict_contains(data, expected)
+
+    def _dict_contains(self, data: dict, expected: dict) -> bool:
+        for key, exp_val in expected.items():
+            if key not in data:
+                return False
+            act_val = data[key]
+            if isinstance(exp_val, dict):
+                if not isinstance(act_val, dict) or not self._dict_contains(act_val, exp_val):
+                    return False
+            elif isinstance(exp_val, (list, tuple, set)):
+                if not isinstance(act_val, (list, tuple, set)):
+                    return False
+                if not all(
+                    any(self._evaluate_sync(item, e) for item in act_val)
+                    for e in exp_val
+                ):
+                    return False
+            elif not self._evaluate_sync(act_val, exp_val):
+                return False
+        return True
     
     def _generate_summary(self, duration: float) -> Dict[str, Any]:
         """Generate test summary statistics."""

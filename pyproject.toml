@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agenttest-framework"
+name = "truzot-agenttest"
 version = "1.0.0"
 description = "Open-source framework for testing AI agents"
 readme = "README.md"

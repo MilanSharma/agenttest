@@ -11,7 +11,7 @@ AgentTest is an open-source framework for testing AI agents. Define scenarios, r
 
 - **pytest integration**: `agenttest` fixture auto-registers on install; `run_sync()` for plain test functions
 - **Works with any agent**: Any Python callable — custom functions, LangChain agents (`agent.invoke`), CrewAI crews (`crew.kickoff`), OpenAI/Anthropic wrappers
-- **Flexible assertions**: `expected` can be a substring match, a list of alternatives, or a custom callable evaluator
+- **Flexible assertions**: `expected` can be a substring, a list of alternatives, a dict-subset match (assert on tool_calls/JSON fields), or a custom callable
 - **Structured inputs**: pass a dict as `input` and it maps to agent kwargs automatically
 - **Flaky-agent retries**: `retry_attempts` re-runs failures (LLM outputs are nondeterministic)
 - **Async & parallel**: asyncio-native with configurable parallel execution and per-test timeouts
@@ -26,7 +26,7 @@ AgentTest is an open-source framework for testing AI agents. Define scenarios, r
 pip install git+https://github.com/MilanSharma/agenttest.git
 ```
 
-PyPI release coming soon (`pip install agenttest-framework`). Until then, install from GitHub.
+PyPI release coming soon (`pip install truzot-agenttest`). Until then, install from GitHub.
 
 Or install from source:
 
@@ -51,7 +51,7 @@ from agenttest import AgentTest, JSONReporter
 async def main():
     test = AgentTest()
 
-    # expected can be a substring, a list, or a callable
+    # expected can be a substring, list, dict-subset, or callable
     test.add_scenario(
         name="API Error Recovery",
         description="Agent should retry with backoff on timeouts",
@@ -98,6 +98,20 @@ test.add_scenario(
 ```
 
 Sync and async callables are both supported.
+
+## Dict-Subset Matching
+
+If your agent returns a dict or JSON string, `expected` can be a dict — every key must match (subset semantics). Lists match when each expected item appears in the actual list, so you can assert on tool calls:
+
+```python
+test.add_scenario(
+    name="Refund calls the refund tool",
+    input="I want a refund for order 123",
+    expected={"tool_calls": ["refund_payment"]},
+)
+```
+
+See `examples/tool_call_eval.py` for a full example.
 
 ## pytest
 
@@ -246,6 +260,12 @@ And `examples/live_agent_eval.py` — a real evaluation against a live local LLM
 ```bash
 ollama pull qwen2.5:3b
 python examples/live_agent_eval.py
+```
+
+And `examples/tool_call_eval.py` — assert on what your agent *did*, not just what it said. Dict-subset expectations verify which tools were called and what they returned:
+
+```bash
+python examples/tool_call_eval.py
 ```
 
 ## Contributing
