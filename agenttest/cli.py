@@ -10,7 +10,8 @@ from pathlib import Path
 
 from . import __version__
 from .core import AgentTest, Scenario
-from .reporters import JSONReporter, ConsoleReporter
+from .core.test_runner import TestConfig
+from .reporters import ConsoleReporter
 
 
 def main():
@@ -45,6 +46,14 @@ A test file should define:
     run_parser.add_argument("--quiet", action="store_true", help="Hide per-scenario details")
     run_parser.add_argument("--no-fail", action="store_true",
                             help="Always exit 0, even when tests fail")
+    run_parser.add_argument("--timeout", type=int, default=None,
+                            help="Per-scenario timeout in seconds (default: 30)")
+    run_parser.add_argument("--retries", type=int, default=None,
+                            help="Attempts per scenario (default: 3)")
+    run_parser.add_argument("--max-workers", type=int, default=None,
+                            help="Max concurrent scenarios (default: 4)")
+    run_parser.add_argument("--tags", default=None,
+                            help="Comma-separated tags — only run matching scenarios")
 
     args = parser.parse_args()
 
@@ -66,10 +75,17 @@ def _load_test_module(filepath: str):
     if not path.exists():
         raise FileNotFoundError(f"Test file not found: {filepath}")
 
-    spec = importlib.util.spec_from_file_location("agenttest_user_tests", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    # Let the test file do local imports (e.g. `from my_agent import agent`)
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec = importlib.util.spec_from_file_location("agenttest_user_tests", path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"Cannot load test file: {filepath}")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path.remove(str(path.parent))
 
 
 def run_tests(args):
@@ -85,7 +101,16 @@ def run_tests(args):
         if not agents:
             raise ValueError("Test file must define an 'agents' dict")
 
-        test = AgentTest()
+        # A test file may define its own TestConfig; CLI flags override it.
+        config = getattr(module, "config", None)
+        if config is None:
+            config = TestConfig()
+        for attr, val in (("timeout", args.timeout), ("retry_attempts", args.retries),
+                          ("max_workers", args.max_workers)):
+            if val is not None:
+                setattr(config, attr, val)
+
+        test = AgentTest(config)
 
         for s in scenarios:
             if isinstance(s, Scenario):
@@ -96,7 +121,8 @@ def run_tests(args):
         for name, agent in agents.items():
             test.add_agent(name, agent)
 
-        results = asyncio.run(test.run(agent_name=args.agent))
+        tags = args.tags.split(",") if args.tags else None
+        results = asyncio.run(test.run(agent_name=args.agent, tags=tags))
         summary = results["summary"]
 
         ConsoleReporter(verbose=not args.quiet).print_report(results["results"], summary)

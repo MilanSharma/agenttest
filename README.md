@@ -175,17 +175,28 @@ agenttest demo
 # Run your own tests from a Python file
 agenttest run --file my_tests.py --output results.json --format html
 
-# JUnit XML for CI (GitHub Actions, Jenkins)
+# JUnit XML for CI (GitHub Actions, Jenkins) — exits 1 on failure
 agenttest run --file my_tests.py --output junit.xml --format junit
+
+# Tune execution (defaults: --timeout 30 --retries 3 --max-workers 4)
+agenttest run --file my_tests.py --timeout 90 --retries 2 --tags critical
+
+# Run a single agent (--agent must match a key in `agents`)
+agenttest run --file my_tests.py --agent MyAgent
 
 # Show version
 agenttest version
 ```
 
-A test file defines `scenarios` and `agents`:
+A test file defines `scenarios` and `agents`, and may define its own
+`config = TestConfig(...)` — CLI flags override it:
 
 ```python
 # my_tests.py
+from agenttest import TestConfig
+
+config = TestConfig(timeout=90, retry_attempts=2)  # for slow LLM calls
+
 scenarios = [
     {"name": "Greets user", "input": "hi", "expected": "hello"},
 ]
@@ -264,6 +275,12 @@ And `examples/tool_call_eval.py` — assert on what your agent *did*, not just w
 
 ```bash
 python examples/tool_call_eval.py
+```
+
+And `examples/api_failure_eval.py` — API-failure recovery evals (429 rate limits, 500s, malformed JSON). A trained agent that retries scores 4/4; an untrained agent that trusts every response scores 0/4 — the same failure modes production agents hit:
+
+```bash
+python examples/api_failure_eval.py
 ```
 
 ## Contributing

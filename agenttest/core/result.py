@@ -11,7 +11,7 @@ from datetime import datetime
 class TestResult:
     """
     Test result for a single scenario.
-    
+
     Attributes:
         agent_name: Name of the agent that was tested
         scenario_name: Name of the test scenario
@@ -33,7 +33,7 @@ class TestResult:
     error: Optional[str] = None
     attempts: int = 1
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
-    
+
     @staticmethod
     def _safe(value: Any) -> Any:
         """Convert values that aren't JSON-serializable to strings."""
@@ -61,7 +61,7 @@ class TestResult:
             "attempts": self.attempts,
             "timestamp": self.timestamp
         }
-    
+
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'TestResult':
         """Create result from dictionary."""

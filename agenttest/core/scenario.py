@@ -10,7 +10,7 @@ from typing import Any, Dict
 class Scenario:
     """
     Test scenario definition.
-    
+
     Attributes:
         name: Name of the test scenario
         description: Description of what the test covers
@@ -25,7 +25,7 @@ class Scenario:
     expected: Any = ""
     tags: list = field(default_factory=list)
     metadata: Dict[str, Any] = field(default_factory=dict)
-    
+
     def to_dict(self) -> Dict[str, Any]:
         """Convert scenario to dictionary."""
         return {
@@ -36,15 +36,15 @@ class Scenario:
             "tags": self.tags,
             "metadata": self.metadata
         }
-    
+
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'Scenario':
         """Create scenario from dictionary."""
         return cls(
             name=data["name"],
-            description=data["description"],
-            input=data["input"],
-            expected=data["expected"],
+            description=data.get("description", ""),
+            input=data.get("input", ""),
+            expected=data.get("expected", ""),
             tags=data.get("tags", []),
             metadata=data.get("metadata", {})
         )

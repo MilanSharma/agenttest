@@ -341,3 +341,63 @@ def test_agent_name_filter():
     out = run(t.run(agent_name="one"))
     assert out["summary"]["total_tests"] == 1
     assert out["summary"]["passed_tests"] == 1
+
+
+# ---------- round 3 regressions ----------
+
+def test_unknown_agent_name_raises():
+    async def agent(text):
+        return "ok"
+
+    t = make_test(agent, [{"name": "s", "input": "x", "expected": "ok"}])
+    with pytest.raises(ValueError, match="No agent or integration"):
+        run(t.run(agent_name="TypoAgent"))
+
+
+def test_callable_inside_dict_expectation():
+    async def agent(text):
+        return {"answer": "short", "tool_calls": ["retry"]}
+
+    t = make_test(agent, [{
+        "name": "s", "input": "x",
+        "expected": {
+            "tool_calls": ["retry"],
+            "answer": lambda s: len(s) < 100,
+        },
+    }])
+    assert run(t.run())["summary"]["failed_tests"] == 0
+
+
+def test_async_callable_inside_dict_expectation():
+    async def agent(text):
+        return {"score": 0.95}
+
+    async def high_score(v):
+        return v > 0.9
+
+    t = make_test(agent, [{
+        "name": "s", "input": "x",
+        "expected": {"score": high_score},
+    }])
+    assert run(t.run())["summary"]["failed_tests"] == 0
+
+
+def test_scenario_from_dict_minimal():
+    s = Scenario.from_dict({"name": "x", "input": "y", "expected": "z"})
+    assert s.name == "x" and s.description == ""
+
+
+def test_async_agent_not_threaded():
+    """Async agents must run on the event loop, not a worker thread."""
+    import threading
+
+    seen_threads = []
+
+    async def agent(text):
+        seen_threads.append(threading.current_thread())
+        return "ok"
+
+    t = make_test(agent, [{"name": "s", "input": "x", "expected": "ok"}])
+    run(t.run())
+    main_thread = threading.main_thread()
+    assert seen_threads and all(th is main_thread for th in seen_threads)

@@ -27,15 +27,15 @@ class TestConfig:
 class AgentTest:
     """
     Main test runner for AI agents.
-    
+
     This class provides the core functionality for running tests against AI agents,
     collecting results, and generating reports.
     """
-    
+
     def __init__(self, config: Optional[TestConfig] = None):
         """
         Initialize the AgentTest framework.
-        
+
         Args:
             config: Test configuration object
         """
@@ -45,7 +45,7 @@ class AgentTest:
         self.agents: Dict[str, Any] = {}
         self.integrations: Dict[str, Any] = {}
         self._last_duration: float = 0.0
-    
+
     def add_scenario(self, scenario: Any = None, **kwargs) -> Scenario:
         """
         Add a test scenario.
@@ -67,27 +67,27 @@ class AgentTest:
         scenario_obj = Scenario(**kwargs)
         self.scenarios.append(scenario_obj)
         return scenario_obj
-    
+
     def add_agent(self, name: str, agent: Any) -> None:
         """
         Add an agent to test.
-        
+
         Args:
             name: Name of the agent
             agent: Agent object or function
         """
         self.agents[name] = agent
-    
+
     def add_integration(self, name: str, integration: Any) -> None:
         """
         Add a framework integration.
-        
+
         Args:
             name: Name of the integration
             integration: Integration object
         """
         self.integrations[name] = integration
-    
+
     async def run(self, agent_name: Optional[str] = None,
                   tags: Optional[List[str]] = None) -> Dict[str, Any]:
         """
@@ -127,28 +127,37 @@ class AgentTest:
         self.results = []
 
         # Run tests for each agent
+        matched = False
         for agent_name_key, agent in self.agents.items():
             if agent_name and agent_name != agent_name_key:
                 continue
-                
+            matched = True
+
             agent_results = await self._run_agent_tests(agent_name_key, agent)
             self.results.extend(agent_results)
-        
+
         # Run tests for each integration
         for integration_name, integration in self.integrations.items():
             if agent_name and agent_name != integration_name:
                 continue
-                
+            matched = True
+
             integration_results = await self._run_integration_tests(integration_name, integration)
             self.results.extend(integration_results)
-        
+
+        if agent_name and not matched:
+            raise ValueError(
+                f"No agent or integration named '{agent_name}'. "
+                f"Configured: {sorted([*self.agents, *self.integrations]) or 'none'}"
+            )
+
         end_time = time.time()
         duration = end_time - start_time
         self._last_duration = duration
 
         # Generate summary
         summary = self._generate_summary(duration)
-        
+
         return {
             "summary": summary,
             "results": [result.to_dict() for result in self.results],
@@ -197,42 +206,59 @@ class AgentTest:
                 return await runner(scenario)
 
         return list(await asyncio.gather(*(bounded(s) for s in self.scenarios)))
-    
+
+    @staticmethod
+    def _is_coroutine_callable(fn: Any) -> bool:
+        """True for ``async def`` functions and objects with async ``__call__``."""
+        return inspect.iscoroutinefunction(fn) or inspect.iscoroutinefunction(
+            getattr(fn, "__call__", None)
+        )
+
     def _make_call(self, fn: Any, *args) -> Any:
         """
         Build a zero-arg callable that always yields an awaitable.
 
-        Coroutine functions are invoked directly; synchronous callables are
-        offloaded to a worker thread so they neither block the event loop nor
-        bypass ``config.timeout`` / ``parallel_execution``.
+        Coroutine functions are invoked directly on the event loop; synchronous
+        callables are offloaded to a worker thread so they neither block the
+        loop nor bypass ``config.timeout`` / ``parallel_execution``.
         """
-        if inspect.iscoroutinefunction(fn):
+        if self._is_coroutine_callable(fn):
             return lambda: fn(*args)
         return lambda: asyncio.to_thread(fn, *args)
 
+    def _invoke_call(self, agent: Any, agent_input: Any) -> Any:
+        """Zero-arg callable for ``_invoke`` — direct on the loop for async agents, threaded for sync."""
+        if self._is_coroutine_callable(agent):
+            return lambda: self._invoke(agent, agent_input)
+        return lambda: asyncio.to_thread(self._invoke, agent, agent_input)
+
     async def _run_single_test(self, agent_name: str, agent: Any, scenario: Scenario) -> TestResult:
         """Run a single test scenario, retrying per config.retry_attempts."""
+        # For async agents, _invoke returns the coroutine — awaited on the loop
+        # so contextvars/loop-bound state behave normally.
         return await self._run_with_retries(
-            agent_name, scenario,
-            self._make_call(self._invoke, agent, scenario.input),
+            agent_name, scenario, self._invoke_call(agent, scenario.input)
         )
 
-    async def _run_single_integration_test(self, integration_name: str, integration: Any, scenario: Scenario) -> TestResult:
+    async def _run_single_integration_test(
+        self, integration_name: str, integration: Any, scenario: Scenario
+    ) -> TestResult:
         """Run a single test scenario with an integration."""
         if hasattr(integration, 'run_test'):
             call = self._make_call(integration.run_test, scenario.input)
         else:
-            call = self._make_call(self._invoke, integration, scenario.input)
+            call = self._invoke_call(integration, scenario.input)
         return await self._run_with_retries(integration_name, scenario, call)
 
     async def _run_with_retries(self, name: str, scenario: Scenario, call) -> TestResult:
         """Execute one scenario up to retry_attempts times; return first pass or last result."""
         attempts = max(1, self.config.retry_attempts)
-        result = None
+        result: Optional[TestResult] = None
         for attempt in range(1, attempts + 1):
             result = await self._attempt(name, scenario, call, attempt)
             if result.success:
                 return result
+        assert result is not None  # attempts >= 1 guarantees one iteration
         return result
 
     async def _attempt(self, name: str, scenario: Scenario, call, attempt: int) -> TestResult:
@@ -296,7 +322,7 @@ class AgentTest:
             try:
                 params = inspect.signature(agent).parameters
             except (TypeError, ValueError):
-                params = {}
+                params = {}  # type: ignore[assignment]
 
             if params:
                 has_var_keyword = any(
@@ -323,7 +349,7 @@ class AgentTest:
                     return agent(**agent_input)
 
         return agent(agent_input)
-    
+
     async def _evaluate_result(self, output: Any, expected: Any) -> bool:
         """
         Evaluate if the output matches expected behavior.
@@ -345,6 +371,9 @@ class AgentTest:
                 verdict = await verdict
             return bool(verdict)
 
+        if isinstance(expected, dict):
+            return await self._match_dict(output, expected)
+
         if isinstance(expected, (list, tuple, set)):
             for item in expected:
                 if await self._evaluate_result(output, item):
@@ -354,10 +383,7 @@ class AgentTest:
         return self._evaluate_sync(output, expected)
 
     def _evaluate_sync(self, output: Any, expected: Any) -> bool:
-        """Synchronous evaluation for non-callable expectations."""
-        if isinstance(expected, dict):
-            return self._match_dict(output, expected)
-
+        """Synchronous evaluation for non-callable, non-dict expectations."""
         if isinstance(output, str) and isinstance(expected, str):
             return expected.lower() in output.lower()
 
@@ -366,13 +392,14 @@ class AgentTest:
 
         return output == expected
 
-    def _match_dict(self, output: Any, expected: dict) -> bool:
+    async def _match_dict(self, output: Any, expected: dict) -> bool:
         """
         Subset match: every key in ``expected`` must be present in ``output``
         with a matching value. ``output`` may be a dict or a JSON string.
         List values in ``expected`` require each expected item to match at
         least one item in the actual list — so ``{"tool_calls": ["retry"]}``
         passes when the agent called ``retry`` among other tools.
+        Values may be callables (sync or async) for custom assertions.
         """
         data = output
         if isinstance(data, str):
@@ -382,37 +409,40 @@ class AgentTest:
                 return False
         if not isinstance(data, dict):
             return False
-        return self._dict_contains(data, expected)
+        return await self._dict_contains(data, expected)
 
-    def _dict_contains(self, data: dict, expected: dict) -> bool:
+    async def _dict_contains(self, data: dict, expected: dict) -> bool:
         for key, exp_val in expected.items():
             if key not in data:
                 return False
             act_val = data[key]
             if isinstance(exp_val, dict):
-                if not isinstance(act_val, dict) or not self._dict_contains(act_val, exp_val):
+                if not isinstance(act_val, dict) or not await self._dict_contains(act_val, exp_val):
                     return False
             elif isinstance(exp_val, (list, tuple, set)):
                 if not isinstance(act_val, (list, tuple, set)):
                     return False
-                if not all(
-                    any(self._evaluate_sync(item, e) for item in act_val)
-                    for e in exp_val
-                ):
-                    return False
-            elif not self._evaluate_sync(act_val, exp_val):
+                for e in exp_val:
+                    matched = False
+                    for item in act_val:
+                        if await self._evaluate_result(item, e):
+                            matched = True
+                            break
+                    if not matched:
+                        return False
+            elif not await self._evaluate_result(act_val, exp_val):
                 return False
         return True
-    
+
     def _generate_summary(self, duration: float) -> Dict[str, Any]:
         """Generate test summary statistics."""
         total_tests = len(self.results)
         passed_tests = sum(1 for r in self.results if r.success)
         failed_tests = total_tests - passed_tests
-        
+
         # Calculate average duration
         avg_duration = sum(r.duration for r in self.results) / total_tests if total_tests > 0 else 0
-        
+
         # Group by agent
         agent_stats: Dict[str, Dict[str, Any]] = {}
         for result in self.results:
@@ -431,10 +461,10 @@ class AgentTest:
             stat["avg_duration"] = (
                 stat.pop("total_duration") / stat["total"] if stat["total"] else 0
             )
-        
+
         # Calculate pass rate
         pass_rate = (passed_tests / total_tests * 100) if total_tests > 0 else 0
-        
+
         return {
             "total_tests": total_tests,
             "passed_tests": passed_tests,
@@ -444,15 +474,15 @@ class AgentTest:
             "avg_duration": avg_duration,
             "agent_stats": agent_stats
         }
-    
+
     def export_results(self, format: str = "json", filename: Optional[str] = None) -> str:
         """
         Export test results.
-        
+
         Args:
             format: Export format (json, csv, html)
             filename: Output filename
-            
+
         Returns:
             Exported data as string (also written to ``filename`` when given)
         """

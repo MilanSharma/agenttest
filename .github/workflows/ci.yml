@@ -24,6 +24,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
+      - name: Lint
+        run: |
+          flake8 agenttest --max-line-length=120
+          mypy agenttest
+
       - name: Run tests
         run: pytest tests/ -v
 
