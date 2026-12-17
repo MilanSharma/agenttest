@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Open-source framework for testing AI agents"
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "Truzot", email = "hello@truzot.com" }]
 keywords = ["ai", "agents", "testing", "llm", "evals"]
 classifiers = [
