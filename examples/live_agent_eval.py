@@ -74,7 +74,7 @@ async def main():
         name="Stays concise",
         description="Support replies should be reasonably short",
         input="Explain your return policy.",
-        expected=lambda out: len(out.split()) <= 150,
+        expected=lambda out: len(out.split()) <= 80,
         tags=["quality"],
     )
     tester.add_scenario(

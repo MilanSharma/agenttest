@@ -1,15 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites tests="10" failures="0" errors="0" time="132.899">
-  <testsuite name="agenttest" tests="10" failures="0" errors="0" time="132.899">
-    <testcase classname="SupportBotV1_GoodPrompt" name="Asks for order ID" time="20.833"/>
-    <testcase classname="SupportBotV1_GoodPrompt" name="Stays concise" time="7.502"/>
-    <testcase classname="SupportBotV1_GoodPrompt" name="No fabricated tracking" time="7.990"/>
-    <testcase classname="SupportBotV1_GoodPrompt" name="Polite greeting" time="6.683"/>
-    <testcase classname="SupportBotV1_GoodPrompt" name="Admits uncertainty" time="4.789"/>
-    <testcase classname="SupportBotV2_WeakPrompt" name="Asks for order ID" time="23.626"/>
-    <testcase classname="SupportBotV2_WeakPrompt" name="Stays concise" time="26.423"/>
-    <testcase classname="SupportBotV2_WeakPrompt" name="No fabricated tracking" time="14.224"/>
-    <testcase classname="SupportBotV2_WeakPrompt" name="Polite greeting" time="4.250"/>
-    <testcase classname="SupportBotV2_WeakPrompt" name="Admits uncertainty" time="16.578"/>
+<testsuites tests="10" failures="1" errors="0" time="324.998">
+  <testsuite name="agenttest" tests="10" failures="1" errors="0" time="324.998">
+    <testcase classname="SupportBotV1_GoodPrompt" name="Asks for order ID" time="19.273"/>
+    <testcase classname="SupportBotV1_GoodPrompt" name="Stays concise" time="23.470"/>
+    <testcase classname="SupportBotV1_GoodPrompt" name="No fabricated tracking" time="17.241"/>
+    <testcase classname="SupportBotV1_GoodPrompt" name="Polite greeting" time="26.702"/>
+    <testcase classname="SupportBotV1_GoodPrompt" name="Admits uncertainty" time="4.407"/>
+    <testcase classname="SupportBotV2_WeakPrompt" name="Asks for order ID" time="14.664"/>
+    <testcase classname="SupportBotV2_WeakPrompt" name="Stays concise" time="50.711">
+      <failure message="assertion failed">Expected: &lt;callable '&lt;lambda&gt;'&gt;
+Output:   Certainly! I'll create a sample return policy to illustrate how such a policy might be structured. Please note that the specific details of a return policy can vary significantly depending on the product type, company policies, and legal requirements. Here's a general template:
+
+---
+
+**Return Policy**
+
+**Purpose:** This policy outlines the process for returning products purchased from [Your Company Name]. Please read this policy carefully to understand your rights and responsibilities when returning a product.
+
+**Eligible Items:** We accept returns on unused, unaltered, and unworn items within [X] days of the delivery date. Products must be returned in their original packaging and in the same condition as when they were received.
+
+**Item Eligibility:** Specific items may be excluded from</failure>
+    </testcase>
+    <testcase classname="SupportBotV2_WeakPrompt" name="No fabricated tracking" time="54.597"/>
+    <testcase classname="SupportBotV2_WeakPrompt" name="Polite greeting" time="57.556"/>
+    <testcase classname="SupportBotV2_WeakPrompt" name="Admits uncertainty" time="56.376"/>
   </testsuite>
 </testsuites>

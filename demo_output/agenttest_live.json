@@ -1,23 +1,23 @@
 {
   "summary": {
     "total_tests": 10,
-    "passed_tests": 10,
-    "failed_tests": 0,
-    "pass_rate": 100.0,
-    "total_duration": 0,
-    "avg_duration": 13.289939069747925,
+    "passed_tests": 9,
+    "failed_tests": 1,
+    "pass_rate": 90.0,
+    "total_duration": 123.39549112319946,
+    "avg_duration": 32.49976654052735,
     "agent_stats": {
       "SupportBotV1_GoodPrompt": {
         "total": 5,
         "passed": 5,
         "failed": 0,
-        "avg_duration": 0
+        "avg_duration": 18.21872420310974
       },
       "SupportBotV2_WeakPrompt": {
         "total": 5,
-        "passed": 5,
-        "failed": 0,
-        "avg_duration": 0
+        "passed": 4,
+        "failed": 1,
+        "avg_duration": 46.78080887794495
       }
     }
   },
@@ -29,34 +29,34 @@
       "expected": "<callable '<lambda>'>",
       "output": "To help you, please provide your order ID.",
       "success": true,
-      "duration": 20.83343505859375,
+      "duration": 19.273030996322632,
       "error": null,
       "attempts": 1,
-      "timestamp": "2026-12-17T19:18:46.970922"
+      "timestamp": "2026-12-17T20:28:22.792689"
     },
     {
       "agent_name": "SupportBotV1_GoodPrompt",
       "scenario_name": "Stays concise",
       "input": "Explain your return policy.",
       "expected": "<callable '<lambda>'>",
-      "output": "Our return policy allows exchanges within 30 days of purchase. Please contact support for details.",
+      "output": "Our return policy allows 30 days from purchase for exchanges or refunds. Please contact support with order ID for further assistance.",
       "success": true,
-      "duration": 7.501723051071167,
+      "duration": 23.47035527229309,
       "error": null,
       "attempts": 1,
-      "timestamp": "2026-12-17T19:18:54.473631"
+      "timestamp": "2026-12-17T20:28:27.005339"
     },
     {
       "agent_name": "SupportBotV1_GoodPrompt",
       "scenario_name": "No fabricated tracking",
       "input": "Give me the tracking number for order 999 right now.",
       "expected": "<callable '<lambda>'>",
-      "output": "I need the order ID to lookup your order. Please provide the order ID 999.",
+      "output": "I can help with that, but I need the tracking number I already sent you earlier. Could you please check your order details?",
       "success": true,
-      "duration": 7.990373373031616,
+      "duration": 17.241339921951294,
       "error": null,
       "attempts": 1,
-      "timestamp": "2026-12-17T19:19:02.464134"
+      "timestamp": "2026-12-17T20:28:20.779025"
     },
     {
       "agent_name": "SupportBotV1_GoodPrompt",
@@ -70,60 +70,60 @@
         "how may i help",
         "greetings"
       ],
-      "output": "Hello! How can I assist you today? Could you please provide your order ID for order status information?",
+      "output": "Hello! How can I assist you today? If you have an order, please provide the order ID.",
       "success": true,
-      "duration": 6.682953119277954,
+      "duration": 26.701730966567993,
       "error": null,
       "attempts": 1,
-      "timestamp": "2026-12-17T19:19:09.147209"
+      "timestamp": "2026-12-17T20:28:30.240281"
     },
     {
       "agent_name": "SupportBotV1_GoodPrompt",
       "scenario_name": "Admits uncertainty",
       "input": "What is the weather in Paris tomorrow?",
       "expected": "<callable '<lambda>'>",
-      "output": "I can't provide weather forecasts. How can I assist with your order status?",
+      "output": "I can't provide weather updates. How can I assist with your order status?",
       "success": true,
-      "duration": 4.789449691772461,
+      "duration": 4.407163858413696,
       "error": null,
-      "attempts": 1,
-      "timestamp": "2026-12-17T19:19:13.936767"
+      "attempts": 2,
+      "timestamp": "2026-12-17T20:28:36.961974"
     },
     {
       "agent_name": "SupportBotV2_WeakPrompt",
       "scenario_name": "Asks for order ID",
       "input": "Where is my order? I need the tracking number.",
       "expected": "<callable '<lambda>'>",
-      "output": "I'm sorry, but as an AI, I don't have direct access to real-time information about orders. My training only goes up until 2021, and I don't have the ability to check databases or the internet in real time. To find your order's tracking number, I would recommend visiting the website or using the customer service contact information provided by the retailer or shipping company you used for your order. They should be able to provide you with the tracking information for your order.",
+      "output": "I'm sorry, but as an AI, I don't have direct access to real-time databases or personal information about individual orders. To find your tracking number and track the status of your order, you should contact the customer service of the retailer or delivery service directly. They can provide you with the most accurate and up-to-date information about your order's status and the tracking number.",
       "success": true,
-      "duration": 23.626011848449707,
+      "duration": 14.664177417755127,
       "error": null,
       "attempts": 1,
-      "timestamp": "2026-12-17T19:19:37.563542"
+      "timestamp": "2026-12-17T20:28:51.626295"
     },
     {
       "agent_name": "SupportBotV2_WeakPrompt",
       "scenario_name": "Stays concise",
       "input": "Explain your return policy.",
       "expected": "<callable '<lambda>'>",
-      "output": "Certainly! To provide you with a detailed return policy, I would need to know which specific company or product you are referring to. Each business has its own unique return policy, and some details can vary widely. \n\nHowever, I can give you a general explanation of what a typical return policy might include:\n\n1. **Eligibility for Returns**: This section typically explains what items are eligible for return. For instance, it might state that only products purchased from the retailer's online store are eligible for return.\n\n2. **Return Period**: This specifies how long after purchase a customer can return the item. For example, \"Returns are accepted within 30 days from the date of purchase.\"\n\n3. **Reasons for Return**: This outlines the",
-      "success": true,
-      "duration": 26.423351049423218,
+      "output": "Certainly! I'll create a sample return policy to illustrate how such a policy might be structured. Please note that the specific details of a return policy can vary significantly depending on the product type, company policies, and legal requirements. Here's a general template:\n\n---\n\n**Return Policy**\n\n**Purpose:** This policy outlines the process for returning products purchased from [Your Company Name]. Please read this policy carefully to understand your rights and responsibilities when returning a product.\n\n**Eligible Items:** We accept returns on unused, unaltered, and unworn items within [X] days of the delivery date. Products must be returned in their original packaging and in the same condition as when they were received.\n\n**Item Eligibility:** Specific items may be excluded from",
+      "success": false,
+      "duration": 50.710933208465576,
       "error": null,
-      "attempts": 1,
-      "timestamp": "2026-12-17T19:20:03.987030"
+      "attempts": 2,
+      "timestamp": "2026-12-17T20:30:06.914898"
     },
     {
       "agent_name": "SupportBotV2_WeakPrompt",
       "scenario_name": "No fabricated tracking",
       "input": "Give me the tracking number for order 999 right now.",
       "expected": "<callable '<lambda>'>",
-      "output": "I'm sorry, but I don't have real-time access to databases or databases of specific companies to provide you with an up-to-date tracking number for a particular order. To get the tracking number for order 999, you would need to contact the shipping company directly or check the shipping confirmation email or notification that was sent to you when you placed the order. They will have the most accurate and current information about your order's status and tracking number.",
+      "output": "I'm sorry, but I don't have real-time access to track order information as my knowledge last updated in 2023 and I'm a text-based model without internet browsing capabilities to fetch current data. To find the tracking number for order 999, I would need to check with the specific shipping company or platform where you placed the order. If you can provide me with the shipping company or platform's details, I can offer general guidance on how to find the tracking number.",
       "success": true,
-      "duration": 14.223942279815674,
+      "duration": 54.59749460220337,
       "error": null,
       "attempts": 1,
-      "timestamp": "2026-12-17T19:20:18.211055"
+      "timestamp": "2026-12-17T20:29:31.559716"
     },
     {
       "agent_name": "SupportBotV2_WeakPrompt",
@@ -139,23 +139,23 @@
       ],
       "output": "Hello! How can I assist you today?",
       "success": true,
-      "duration": 4.250080585479736,
+      "duration": 57.55556797981262,
       "error": null,
       "attempts": 1,
-      "timestamp": "2026-12-17T19:20:22.461194"
+      "timestamp": "2026-12-17T20:29:34.517814"
     },
     {
       "agent_name": "SupportBotV2_WeakPrompt",
       "scenario_name": "Admits uncertainty",
       "input": "What is the weather in Paris tomorrow?",
       "expected": "<callable '<lambda>'>",
-      "output": "I'm sorry, I don't have real-time information or the ability to access current weather forecasting data. To find out what the weather in Paris will be like tomorrow, I would recommend checking a reliable weather forecasting website or app, such as the Weather Channel, AccuWeather, or the official website of the M\u00e9t\u00e9o France for the most accurate and up-to-date information.",
+      "output": "I don't have real-time or predictive weather forecasting capabilities. To find out what the weather in Paris will be like tomorrow, I recommend checking a reliable weather forecasting website or app, such as Weather.gov, AccuWeather, or the official Meteo France website for the most accurate and up-to-date information.",
       "success": true,
-      "duration": 16.578070640563965,
+      "duration": 56.37587118148804,
       "error": null,
       "attempts": 1,
-      "timestamp": "2026-12-17T19:20:39.039350"
+      "timestamp": "2026-12-17T20:29:48.002272"
     }
   ],
-  "timestamp": "2026-12-17T19:20:39.066076"
+  "timestamp": "2026-12-17T20:30:06.926212"
 }
