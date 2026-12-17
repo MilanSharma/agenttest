@@ -283,6 +283,22 @@ And `examples/api_failure_eval.py` — API-failure recovery evals (429 rate limi
 python examples/api_failure_eval.py
 ```
 
+## AgentTest Cloud
+
+The framework is free forever. Cloud adds the team layer: pass-rate diff
+comments on PRs, nightly drift monitoring, flakiness tracking, and run
+history. Your agents always run in **your** CI — Cloud only ingests the
+JSON reports AgentTest already produces.
+
+```bash
+# after 'agenttest run --format json --output results.json'
+agenttest upload --file results.json --repo owner/name --pr 42 --base main
+# token via --token or AGENTTEST_TOKEN env var
+```
+
+Copy [`ci/agenttest-pr.yml`](ci/agenttest-pr.yml) into your repo's
+`.github/workflows/` for a ready-made PR diff-comment setup.
+
 ## Contributing
 
 Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
