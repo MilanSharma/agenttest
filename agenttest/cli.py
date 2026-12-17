@@ -41,7 +41,7 @@ A test file should define:
     )
     upload_parser.add_argument("--file", default="test_results.json",
                                help="JSON report from 'agenttest run --format json'")
-    upload_parser.add_argument("--api-url", default="https://truzot.com",
+    upload_parser.add_argument("--api-url", default="https://www.truzot.com",
                                help="AgentTest Cloud API base URL")
     upload_parser.add_argument("--token", default=None,
                                help="API token (or set AGENTTEST_TOKEN)")
