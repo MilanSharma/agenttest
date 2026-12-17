@@ -23,10 +23,8 @@ AgentTest is an open-source framework for testing AI agents. Define scenarios, r
 ## Installation
 
 ```bash
-pip install git+https://github.com/MilanSharma/agenttest.git
+pip install truzot-agenttest
 ```
-
-PyPI release coming soon (`pip install truzot-agenttest`). Until then, install from GitHub.
 
 Or install from source:
 
