@@ -1,5 +1,7 @@
 # AgentTest - AI Agent Testing Framework
 
+**AgentTest is a [Truzot](https://truzot.com) project.**
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 
@@ -21,8 +23,10 @@ AgentTest is an open-source framework for testing AI agents. Define scenarios, r
 ## Installation
 
 ```bash
-pip install agenttest-framework
+pip install git+https://github.com/MilanSharma/agenttest.git
 ```
+
+PyPI release coming soon (`pip install agenttest-framework`). Until then, install from GitHub.
 
 Or install from source:
 
@@ -30,6 +34,12 @@ Or install from source:
 git clone https://github.com/MilanSharma/agenttest.git
 cd agenttest
 pip install -e .
+```
+
+Try the built-in demo (no setup required):
+
+```bash
+agenttest demo
 ```
 
 ## Quick Start
@@ -229,6 +239,13 @@ See `examples/basic_usage.py`:
 
 ```bash
 python examples/basic_usage.py
+```
+
+And `examples/live_agent_eval.py` — a real evaluation against a live local LLM (Ollama). Two prompt variants, 10 scenarios, retries enabled. Requires [Ollama](https://ollama.com) running with a model pulled:
+
+```bash
+ollama pull qwen2.5:3b
+python examples/live_agent_eval.py
 ```
 
 ## Contributing
