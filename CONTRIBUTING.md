@@ -26,7 +26,7 @@ If you have a feature suggestion, please open an issue on GitHub with:
 
 1. **Fork the repository**
    ```bash
-   git clone https://github.com/MilanSharma/agenttest.git
+   git clone https://github.com/truzot/agenttest.git
    cd agenttest
    ```
 

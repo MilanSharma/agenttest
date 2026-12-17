@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install AgentTest
-        run: pip install truzot-agenttest   # or: pip install git+https://github.com/MilanSharma/agenttest.git
+        run: pip install truzot-agenttest   # or: pip install git+https://github.com/truzot/agenttest.git
 
       - name: Run agent evals
         run: agenttest run --file evals.py --format json --output agenttest-results.json --quiet

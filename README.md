@@ -29,7 +29,7 @@ pip install truzot-agenttest
 Or install from source:
 
 ```bash
-git clone https://github.com/MilanSharma/agenttest.git
+git clone https://github.com/truzot/agenttest.git
 cd agenttest
 pip install -e .
 ```
