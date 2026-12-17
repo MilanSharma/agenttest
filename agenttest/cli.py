@@ -38,7 +38,8 @@ A test file should define:
 
     run_parser = subparsers.add_parser("run", help="Run tests from a Python file")
     run_parser.add_argument("--file", required=True, help="Path to a Python file defining scenarios and agents")
-    run_parser.add_argument("--output", default="test_results.json", help="JSON output file")
+    run_parser.add_argument("--output", default=None,
+                            help="Output file (default: test_results.<ext> matching --format)")
     run_parser.add_argument("--format", choices=["json", "csv", "html", "junit"], default="json",
                             help="Export format for --output")
     run_parser.add_argument("--agent", help="Run only this agent")
@@ -100,9 +101,11 @@ def run_tests(args):
         ConsoleReporter(verbose=not args.quiet).print_report(results["results"], summary)
 
         export = test.export_results(format=args.format)
-        with open(args.output, "w", encoding="utf-8") as f:
+        ext = {"json": "json", "csv": "csv", "html": "html", "junit": "xml"}[args.format]
+        output_path = args.output or f"test_results.{ext}"
+        with open(output_path, "w", encoding="utf-8") as f:
             f.write(export)
-        print(f"\nReport saved to {args.output}")
+        print(f"\nReport saved to {output_path}")
 
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)

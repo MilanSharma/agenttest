@@ -228,7 +228,10 @@ class AgentTest:
         try:
             output = call()
             if inspect.isawaitable(output):
-                output = await asyncio.wait_for(output, timeout=self.config.timeout)
+                try:
+                    output = await asyncio.wait_for(output, timeout=self.config.timeout)
+                except asyncio.TimeoutError:
+                    raise TimeoutError(f"Timed out after {self.config.timeout}s")
 
             success = await self._evaluate_result(output, scenario.expected)
 
