@@ -7,7 +7,7 @@ import inspect
 import json
 import time
 from typing import List, Dict, Any, Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 
 from .scenario import Scenario
@@ -44,6 +44,7 @@ class AgentTest:
         self.results: List[TestResult] = []
         self.agents: Dict[str, Any] = {}
         self.integrations: Dict[str, Any] = {}
+        self._last_duration: float = 0.0
     
     def add_scenario(self, scenario: Any = None, **kwargs) -> Scenario:
         """
@@ -143,7 +144,8 @@ class AgentTest:
         
         end_time = time.time()
         duration = end_time - start_time
-        
+        self._last_duration = duration
+
         # Generate summary
         summary = self._generate_summary(duration)
         
@@ -196,19 +198,31 @@ class AgentTest:
 
         return list(await asyncio.gather(*(bounded(s) for s in self.scenarios)))
     
+    def _make_call(self, fn: Any, *args) -> Any:
+        """
+        Build a zero-arg callable that always yields an awaitable.
+
+        Coroutine functions are invoked directly; synchronous callables are
+        offloaded to a worker thread so they neither block the event loop nor
+        bypass ``config.timeout`` / ``parallel_execution``.
+        """
+        if inspect.iscoroutinefunction(fn):
+            return lambda: fn(*args)
+        return lambda: asyncio.to_thread(fn, *args)
+
     async def _run_single_test(self, agent_name: str, agent: Any, scenario: Scenario) -> TestResult:
         """Run a single test scenario, retrying per config.retry_attempts."""
         return await self._run_with_retries(
             agent_name, scenario,
-            lambda: self._invoke(agent, scenario.input),
+            self._make_call(self._invoke, agent, scenario.input),
         )
 
     async def _run_single_integration_test(self, integration_name: str, integration: Any, scenario: Scenario) -> TestResult:
         """Run a single test scenario with an integration."""
         if hasattr(integration, 'run_test'):
-            call = lambda: integration.run_test(scenario.input)
+            call = self._make_call(integration.run_test, scenario.input)
         else:
-            call = lambda: self._invoke(integration, scenario.input)
+            call = self._make_call(self._invoke, integration, scenario.input)
         return await self._run_with_retries(integration_name, scenario, call)
 
     async def _run_with_retries(self, name: str, scenario: Scenario, call) -> TestResult:
@@ -229,7 +243,10 @@ class AgentTest:
             output = call()
             if inspect.isawaitable(output):
                 try:
-                    output = await asyncio.wait_for(output, timeout=self.config.timeout)
+                    output = await asyncio.wait_for(
+                        self._resolve_awaitables(output),
+                        timeout=self.config.timeout,
+                    )
                 except asyncio.TimeoutError:
                     raise TimeoutError(f"Timed out after {self.config.timeout}s")
 
@@ -260,6 +277,12 @@ class AgentTest:
                 attempts=attempt,
                 timestamp=datetime.now().isoformat()
             )
+
+    async def _resolve_awaitables(self, output: Any) -> Any:
+        """Await an awaitable, plus any awaitables it returns (sync fn returning a coroutine)."""
+        while inspect.isawaitable(output):
+            output = await output
+        return output
 
     def _invoke(self, agent: Any, agent_input: Any) -> Any:
         """
@@ -313,6 +336,9 @@ class AgentTest:
             tool_calls, fields, nested structure (e.g. ``{"tool_calls": ["retry"]}``)
           - anything else: passes on equality
         """
+        if expected is None or (isinstance(expected, str) and expected == ""):
+            return False
+
         if callable(expected):
             verdict = expected(output)
             if inspect.isawaitable(verdict):
@@ -320,7 +346,10 @@ class AgentTest:
             return bool(verdict)
 
         if isinstance(expected, (list, tuple, set)):
-            return any(self._evaluate_sync(output, e) for e in expected)
+            for item in expected:
+                if await self._evaluate_result(output, item):
+                    return True
+            return False
 
         return self._evaluate_sync(output, expected)
 
@@ -385,21 +414,23 @@ class AgentTest:
         avg_duration = sum(r.duration for r in self.results) / total_tests if total_tests > 0 else 0
         
         # Group by agent
-        agent_stats = {}
+        agent_stats: Dict[str, Dict[str, Any]] = {}
         for result in self.results:
-            if result.agent_name not in agent_stats:
-                agent_stats[result.agent_name] = {
-                    "total": 0,
-                    "passed": 0,
-                    "failed": 0,
-                    "avg_duration": 0
-                }
-            
-            agent_stats[result.agent_name]["total"] += 1
+            stat = agent_stats.setdefault(result.agent_name, {
+                "total": 0, "passed": 0, "failed": 0,
+                "total_duration": 0.0,
+            })
+            stat["total"] += 1
+            stat["total_duration"] += result.duration
             if result.success:
-                agent_stats[result.agent_name]["passed"] += 1
+                stat["passed"] += 1
             else:
-                agent_stats[result.agent_name]["failed"] += 1
+                stat["failed"] += 1
+
+        for stat in agent_stats.values():
+            stat["avg_duration"] = (
+                stat.pop("total_duration") / stat["total"] if stat["total"] else 0
+            )
         
         # Calculate pass rate
         pass_rate = (passed_tests / total_tests * 100) if total_tests > 0 else 0
@@ -423,24 +454,30 @@ class AgentTest:
             filename: Output filename
             
         Returns:
-            Exported data as string
+            Exported data as string (also written to ``filename`` when given)
         """
         results_data = {
-            "summary": self._generate_summary(0),
+            "summary": self._generate_summary(self._last_duration),
             "results": [result.to_dict() for result in self.results],
             "timestamp": datetime.now().isoformat()
         }
-        
+
         if format == "json":
-            return json.dumps(results_data, indent=2)
+            exported = json.dumps(results_data, indent=2)
         elif format == "csv":
-            return self._export_csv(results_data)
+            exported = self._export_csv(results_data)
         elif format == "html":
-            return self._export_html(results_data)
+            exported = self._export_html(results_data)
         elif format == "junit":
-            return self._export_junit(results_data)
+            exported = self._export_junit(results_data)
         else:
             raise ValueError(f"Unsupported export format: {format}")
+
+        if filename:
+            with open(filename, "w", encoding="utf-8") as f:
+                f.write(exported)
+
+        return exported
 
     def _export_junit(self, results_data: Dict[str, Any]) -> str:
         """Export results as JUnit XML for CI systems (GitHub Actions, Jenkins, etc.)."""
@@ -521,19 +558,22 @@ class AgentTest:
 
     def _export_html(self, results_data: Dict[str, Any]) -> str:
         """Export results as a standalone HTML report."""
+        from html import escape as html_escape
+
         summary = results_data.get("summary", {})
         rows = []
         for r in results_data.get("results", []):
-            status = "PASS" if r.get("success") else "FAIL"
-            color = "#4ade80" if r.get("success") else "#f87171"
+            ok = r.get("success")
+            status = "PASS" if ok else "FAIL"
+            cls = "pass" if ok else "fail"
             rows.append(
-                f"<tr><td>{status}</td>"
-                f"<td>{r.get('agent_name', '')}</td>"
-                f"<td>{r.get('scenario_name', '')}</td>"
+                f'<tr><td class="{cls}">{status}</td>'
+                f"<td>{html_escape(str(r.get('agent_name', '')))}</td>"
+                f"<td>{html_escape(str(r.get('scenario_name', '')))}</td>"
                 f"<td>{r.get('duration', 0):.2f}s</td>"
-                f"<td>{r.get('input', '')}</td>"
-                f"<td>{r.get('expected', '')}</td>"
-                f"<td>{r.get('output', '')}</td></tr>"
+                f"<td>{html_escape(str(r.get('input', '')))}</td>"
+                f"<td>{html_escape(str(r.get('expected', '')))}</td>"
+                f"<td>{html_escape(str(r.get('output', '')))}</td></tr>"
             )
         return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>AgentTest Report</title>

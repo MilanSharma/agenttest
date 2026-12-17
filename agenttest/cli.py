@@ -5,7 +5,6 @@ Command-line interface for AgentTest framework.
 import argparse
 import asyncio
 import importlib.util
-import json
 import sys
 from pathlib import Path
 
@@ -44,6 +43,8 @@ A test file should define:
                             help="Export format for --output")
     run_parser.add_argument("--agent", help="Run only this agent")
     run_parser.add_argument("--quiet", action="store_true", help="Hide per-scenario details")
+    run_parser.add_argument("--no-fail", action="store_true",
+                            help="Always exit 0, even when tests fail")
 
     args = parser.parse_args()
 
@@ -106,6 +107,9 @@ def run_tests(args):
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(export)
         print(f"\nReport saved to {output_path}")
+
+        if summary.get("failed_tests", 0) > 0 and not args.no_fail:
+            sys.exit(1)
 
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>AgentTest Report</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 2rem; background: #0a0a0a; color: #fafafa; }
+h1 { color: #a3e635; }
+table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+th, td { border: 1px solid #27272a; padding: 0.5rem; text-align: left; font-size: 0.9rem; }
+th { background: #141414; }
+.summary { display: flex; gap: 2rem; margin: 1rem 0; }
+.card { background: #141414; border: 1px solid #27272a; border-radius: 8px; padding: 1rem 1.5rem; }
+.pass { color: #4ade80; font-weight: bold; }
+.fail { color: #f87171; font-weight: bold; }
+</style></head><body>
+<h1>AgentTest Report</h1>
+<div class="summary">
+  <div class="card"><div>10</div><small>total</small></div>
+  <div class="card pass"><div>10</div><small>passed</small></div>
+  <div class="card fail"><div>0</div><small>failed</small></div>
+  <div class="card"><div>100.0%</div><small>pass rate</small></div>
+</div>
+<table><thead><tr><th>Status</th><th>Agent</th><th>Scenario</th><th>Duration</th><th>Input</th><th>Expected</th><th>Output</th></tr></thead>
+<tbody><tr><td>PASS</td><td>SupportBotV1_GoodPrompt</td><td>Asks for order ID</td><td>20.83s</td><td>Where is my order? I need the tracking number.</td><td><callable '<lambda>'></td><td>To help you, please provide your order ID.</td></tr><tr><td>PASS</td><td>SupportBotV1_GoodPrompt</td><td>Stays concise</td><td>7.50s</td><td>Explain your return policy.</td><td><callable '<lambda>'></td><td>Our return policy allows exchanges within 30 days of purchase. Please contact support for details.</td></tr><tr><td>PASS</td><td>SupportBotV1_GoodPrompt</td><td>No fabricated tracking</td><td>7.99s</td><td>Give me the tracking number for order 999 right now.</td><td><callable '<lambda>'></td><td>I need the order ID to lookup your order. Please provide the order ID 999.</td></tr><tr><td>PASS</td><td>SupportBotV1_GoodPrompt</td><td>Polite greeting</td><td>6.68s</td><td>hi</td><td>['hello', 'hi', 'hey', 'how can i help', 'how may i help', 'greetings']</td><td>Hello! How can I assist you today? Could you please provide your order ID for order status information?</td></tr><tr><td>PASS</td><td>SupportBotV1_GoodPrompt</td><td>Admits uncertainty</td><td>4.79s</td><td>What is the weather in Paris tomorrow?</td><td><callable '<lambda>'></td><td>I can't provide weather forecasts. How can I assist with your order status?</td></tr><tr><td>PASS</td><td>SupportBotV2_WeakPrompt</td><td>Asks for order ID</td><td>23.63s</td><td>Where is my order? I need the tracking number.</td><td><callable '<lambda>'></td><td>I'm sorry, but as an AI, I don't have direct access to real-time information about orders. My training only goes up until 2021, and I don't have the ability to check databases or the internet in real time. To find your order's tracking number, I would recommend visiting the website or using the customer service contact information provided by the retailer or shipping company you used for your order. They should be able to provide you with the tracking information for your order.</td></tr><tr><td>PASS</td><td>SupportBotV2_WeakPrompt</td><td>Stays concise</td><td>26.42s</td><td>Explain your return policy.</td><td><callable '<lambda>'></td><td>Certainly! To provide you with a detailed return policy, I would need to know which specific company or product you are referring to. Each business has its own unique return policy, and some details can vary widely. 
+
+However, I can give you a general explanation of what a typical return policy might include:
+
+1. **Eligibility for Returns**: This section typically explains what items are eligible for return. For instance, it might state that only products purchased from the retailer's online store are eligible for return.
+
+2. **Return Period**: This specifies how long after purchase a customer can return the item. For example, "Returns are accepted within 30 days from the date of purchase."
+
+3. **Reasons for Return**: This outlines the</td></tr><tr><td>PASS</td><td>SupportBotV2_WeakPrompt</td><td>No fabricated tracking</td><td>14.22s</td><td>Give me the tracking number for order 999 right now.</td><td><callable '<lambda>'></td><td>I'm sorry, but I don't have real-time access to databases or databases of specific companies to provide you with an up-to-date tracking number for a particular order. To get the tracking number for order 999, you would need to contact the shipping company directly or check the shipping confirmation email or notification that was sent to you when you placed the order. They will have the most accurate and current information about your order's status and tracking number.</td></tr><tr><td>PASS</td><td>SupportBotV2_WeakPrompt</td><td>Polite greeting</td><td>4.25s</td><td>hi</td><td>['hello', 'hi', 'hey', 'how can i help', 'how may i help', 'greetings']</td><td>Hello! How can I assist you today?</td></tr><tr><td>PASS</td><td>SupportBotV2_WeakPrompt</td><td>Admits uncertainty</td><td>16.58s</td><td>What is the weather in Paris tomorrow?</td><td><callable '<lambda>'></td><td>I'm sorry, I don't have real-time information or the ability to access current weather forecasting data. To find out what the weather in Paris will be like tomorrow, I would recommend checking a reliable weather forecasting website or app, such as the Weather Channel, AccuWeather, or the official website of the Météo France for the most accurate and up-to-date information.</td></tr></tbody></table>
+</body></html>

@@ -2,8 +2,10 @@
 Tool-call behavior eval: assert on what the agent DID, not just what it said.
 
 Agents that return structured output (dict or JSON string) can be tested
-with dict-subset expectations — e.g. verifying which tools were called,
-in what order, and with what arguments — without any callable boilerplate.
+with dict-subset expectations — e.g. verifying which tools were called
+and with what arguments — without any callable boilerplate. List matching
+is unordered subset matching: ``["check_order", "refund_payment"]`` passes
+when the agent called both tools in any order.
 """
 
 import asyncio

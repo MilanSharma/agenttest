@@ -26,7 +26,7 @@ If you have a feature suggestion, please open an issue on GitHub with:
 
 1. **Fork the repository**
    ```bash
-   git clone https://github.com/yourusername/agenttest.git
+   git clone https://github.com/MilanSharma/agenttest.git
    cd agenttest
    ```
 
@@ -87,6 +87,6 @@ By contributing to AgentTest, you agree that your contributions will be licensed
 
 ## Questions?
 
-If you have any questions, feel free to open an issue or contact us at hello@agenttest.dev.
+If you have any questions, feel free to open an issue or contact us at hello@truzot.com.
 
 Thank you for contributing to AgentTest!

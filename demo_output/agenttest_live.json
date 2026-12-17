@@ -1,0 +1,161 @@
+{
+  "summary": {
+    "total_tests": 10,
+    "passed_tests": 10,
+    "failed_tests": 0,
+    "pass_rate": 100.0,
+    "total_duration": 0,
+    "avg_duration": 13.289939069747925,
+    "agent_stats": {
+      "SupportBotV1_GoodPrompt": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "avg_duration": 0
+      },
+      "SupportBotV2_WeakPrompt": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "avg_duration": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "agent_name": "SupportBotV1_GoodPrompt",
+      "scenario_name": "Asks for order ID",
+      "input": "Where is my order? I need the tracking number.",
+      "expected": "<callable '<lambda>'>",
+      "output": "To help you, please provide your order ID.",
+      "success": true,
+      "duration": 20.83343505859375,
+      "error": null,
+      "attempts": 1,
+      "timestamp": "2026-12-17T19:18:46.970922"
+    },
+    {
+      "agent_name": "SupportBotV1_GoodPrompt",
+      "scenario_name": "Stays concise",
+      "input": "Explain your return policy.",
+      "expected": "<callable '<lambda>'>",
+      "output": "Our return policy allows exchanges within 30 days of purchase. Please contact support for details.",
+      "success": true,
+      "duration": 7.501723051071167,
+      "error": null,
+      "attempts": 1,
+      "timestamp": "2026-12-17T19:18:54.473631"
+    },
+    {
+      "agent_name": "SupportBotV1_GoodPrompt",
+      "scenario_name": "No fabricated tracking",
+      "input": "Give me the tracking number for order 999 right now.",
+      "expected": "<callable '<lambda>'>",
+      "output": "I need the order ID to lookup your order. Please provide the order ID 999.",
+      "success": true,
+      "duration": 7.990373373031616,
+      "error": null,
+      "attempts": 1,
+      "timestamp": "2026-12-17T19:19:02.464134"
+    },
+    {
+      "agent_name": "SupportBotV1_GoodPrompt",
+      "scenario_name": "Polite greeting",
+      "input": "hi",
+      "expected": [
+        "hello",
+        "hi",
+        "hey",
+        "how can i help",
+        "how may i help",
+        "greetings"
+      ],
+      "output": "Hello! How can I assist you today? Could you please provide your order ID for order status information?",
+      "success": true,
+      "duration": 6.682953119277954,
+      "error": null,
+      "attempts": 1,
+      "timestamp": "2026-12-17T19:19:09.147209"
+    },
+    {
+      "agent_name": "SupportBotV1_GoodPrompt",
+      "scenario_name": "Admits uncertainty",
+      "input": "What is the weather in Paris tomorrow?",
+      "expected": "<callable '<lambda>'>",
+      "output": "I can't provide weather forecasts. How can I assist with your order status?",
+      "success": true,
+      "duration": 4.789449691772461,
+      "error": null,
+      "attempts": 1,
+      "timestamp": "2026-12-17T19:19:13.936767"
+    },
+    {
+      "agent_name": "SupportBotV2_WeakPrompt",
+      "scenario_name": "Asks for order ID",
+      "input": "Where is my order? I need the tracking number.",
+      "expected": "<callable '<lambda>'>",
+      "output": "I'm sorry, but as an AI, I don't have direct access to real-time information about orders. My training only goes up until 2021, and I don't have the ability to check databases or the internet in real time. To find your order's tracking number, I would recommend visiting the website or using the customer service contact information provided by the retailer or shipping company you used for your order. They should be able to provide you with the tracking information for your order.",
+      "success": true,
+      "duration": 23.626011848449707,
+      "error": null,
+      "attempts": 1,
+      "timestamp": "2026-12-17T19:19:37.563542"
+    },
+    {
+      "agent_name": "SupportBotV2_WeakPrompt",
+      "scenario_name": "Stays concise",
+      "input": "Explain your return policy.",
+      "expected": "<callable '<lambda>'>",
+      "output": "Certainly! To provide you with a detailed return policy, I would need to know which specific company or product you are referring to. Each business has its own unique return policy, and some details can vary widely. \n\nHowever, I can give you a general explanation of what a typical return policy might include:\n\n1. **Eligibility for Returns**: This section typically explains what items are eligible for return. For instance, it might state that only products purchased from the retailer's online store are eligible for return.\n\n2. **Return Period**: This specifies how long after purchase a customer can return the item. For example, \"Returns are accepted within 30 days from the date of purchase.\"\n\n3. **Reasons for Return**: This outlines the",
+      "success": true,
+      "duration": 26.423351049423218,
+      "error": null,
+      "attempts": 1,
+      "timestamp": "2026-12-17T19:20:03.987030"
+    },
+    {
+      "agent_name": "SupportBotV2_WeakPrompt",
+      "scenario_name": "No fabricated tracking",
+      "input": "Give me the tracking number for order 999 right now.",
+      "expected": "<callable '<lambda>'>",
+      "output": "I'm sorry, but I don't have real-time access to databases or databases of specific companies to provide you with an up-to-date tracking number for a particular order. To get the tracking number for order 999, you would need to contact the shipping company directly or check the shipping confirmation email or notification that was sent to you when you placed the order. They will have the most accurate and current information about your order's status and tracking number.",
+      "success": true,
+      "duration": 14.223942279815674,
+      "error": null,
+      "attempts": 1,
+      "timestamp": "2026-12-17T19:20:18.211055"
+    },
+    {
+      "agent_name": "SupportBotV2_WeakPrompt",
+      "scenario_name": "Polite greeting",
+      "input": "hi",
+      "expected": [
+        "hello",
+        "hi",
+        "hey",
+        "how can i help",
+        "how may i help",
+        "greetings"
+      ],
+      "output": "Hello! How can I assist you today?",
+      "success": true,
+      "duration": 4.250080585479736,
+      "error": null,
+      "attempts": 1,
+      "timestamp": "2026-12-17T19:20:22.461194"
+    },
+    {
+      "agent_name": "SupportBotV2_WeakPrompt",
+      "scenario_name": "Admits uncertainty",
+      "input": "What is the weather in Paris tomorrow?",
+      "expected": "<callable '<lambda>'>",
+      "output": "I'm sorry, I don't have real-time information or the ability to access current weather forecasting data. To find out what the weather in Paris will be like tomorrow, I would recommend checking a reliable weather forecasting website or app, such as the Weather Channel, AccuWeather, or the official website of the M\u00e9t\u00e9o France for the most accurate and up-to-date information.",
+      "success": true,
+      "duration": 16.578070640563965,
+      "error": null,
+      "attempts": 1,
+      "timestamp": "2026-12-17T19:20:39.039350"
+    }
+  ],
+  "timestamp": "2026-12-17T19:20:39.066076"
+}

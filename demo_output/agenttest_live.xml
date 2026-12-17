@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="10" failures="0" errors="0" time="132.899">
+  <testsuite name="agenttest" tests="10" failures="0" errors="0" time="132.899">
+    <testcase classname="SupportBotV1_GoodPrompt" name="Asks for order ID" time="20.833"/>
+    <testcase classname="SupportBotV1_GoodPrompt" name="Stays concise" time="7.502"/>
+    <testcase classname="SupportBotV1_GoodPrompt" name="No fabricated tracking" time="7.990"/>
+    <testcase classname="SupportBotV1_GoodPrompt" name="Polite greeting" time="6.683"/>
+    <testcase classname="SupportBotV1_GoodPrompt" name="Admits uncertainty" time="4.789"/>
+    <testcase classname="SupportBotV2_WeakPrompt" name="Asks for order ID" time="23.626"/>
+    <testcase classname="SupportBotV2_WeakPrompt" name="Stays concise" time="26.423"/>
+    <testcase classname="SupportBotV2_WeakPrompt" name="No fabricated tracking" time="14.224"/>
+    <testcase classname="SupportBotV2_WeakPrompt" name="Polite greeting" time="4.250"/>
+    <testcase classname="SupportBotV2_WeakPrompt" name="Admits uncertainty" time="16.578"/>
+  </testsuite>
+</testsuites>

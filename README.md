@@ -154,13 +154,11 @@ async def greeter(name: str, city: str) -> str:
 AgentTest accepts any callable, so framework agents work directly:
 
 ```python
-# LangChain
-from langchain.agents import AgentExecutor
-test.add_agent("LangChainAgent", executor.invoke)
+# LangChain — wrap invoke() so it receives the scenario input as a string
+test.add_agent("LangChainAgent", lambda text: executor.invoke({"input": text}))
 
-# CrewAI
-from crewai import Crew
-test.add_agent("Crew", crew.kickoff)
+# CrewAI — wrap kickoff() the same way
+test.add_agent("Crew", lambda text: crew.kickoff(inputs={"topic": text}))
 
 # OpenAI / Anthropic wrappers
 async def openai_agent(text):
@@ -222,7 +220,7 @@ results = await test.run(tags=["smoke"])
 ```python
 test = AgentTest(config: TestConfig | None = None)
 test.add_scenario(scenario: Scenario)          # or kwargs: name=, input=, expected=, ...
-test.add_agent(name: str, agent: callable)
+test.add_agent(name: str, agent: Callable)
 test.add_integration(name: str, integration)
 results = await test.run(agent_name=None, tags=None)
 results = test.run_sync(agent_name=None, tags=None)   # sync/pytest friendly

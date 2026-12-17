@@ -6,6 +6,8 @@ import json
 from typing import Any, Dict, List
 from datetime import datetime
 
+from .. import __version__
+
 
 class JSONReporter:
     """
@@ -40,7 +42,7 @@ class JSONReporter:
             "summary": summary,
             "results": results,
             "timestamp": datetime.now().isoformat(),
-            "version": "1.0.0"
+            "version": __version__
         }
         
         return json.dumps(report, indent=self.indent)
@@ -58,7 +60,7 @@ class JSONReporter:
         """
         json_content = self.generate_report(results, summary)
         
-        with open(self.filename, 'w') as f:
+        with open(self.filename, 'w', encoding='utf-8') as f:
             f.write(json_content)
         
         return self.filename
